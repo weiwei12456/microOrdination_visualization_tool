@@ -1,0 +1,205 @@
+<tool id="microord_plot" name="Microbiome Ordination Visualization" version="1.0.0" profile="21.05">
+    <description>Create customizable ordination plots from coordinates</description>
+    
+    <requirements>
+        <requirement type="package" version="4.3">r-base</requirement>
+        <requirement type="package" version="3.5.1">r-ggplot2</requirement>
+        <requirement type="package">r-optparse</requirement>
+    </requirements>
+    
+    <command detect_errors="exit_code"><![CDATA[
+        Rscript '$__tool_directory__/microord_plot.R'
+            --coords '$coords'
+            --metadata '$metadata'
+            --axis_x '$axis_x'
+            --axis_y '$axis_y'
+            #if $color_by:
+                --color_by '$color_by'
+            #end if
+            #if $shape_by:
+                --shape_by '$shape_by'
+            #end if
+            --ellipse '$ellipse'
+            --point_size '$point_size'
+            --point_alpha '$point_alpha'
+            --theme '$theme'
+            --width '$width'
+            --height '$height'
+            #if $title:
+                --title '$title'
+            #end if
+            #if $xlabel:
+                --xlabel '$xlabel'
+            #end if
+            #if $ylabel:
+                --ylabel '$ylabel'
+            #end if
+            --output_plot '$output_plot'
+    ]]></command>
+    
+    <inputs>
+        <!-- Coordinates file -->
+        <param name="coords" type="data" format="tabular" label="Ordination Coordinates" 
+               help="Tab-delimited file with sample coordinates (output from ordination analysis)"/>
+        
+        <!-- Metadata -->
+        <param name="metadata" type="data" format="tabular" label="Sample Metadata" 
+               help="Tab-delimited file with sample information"/>
+        
+        <!-- Axis selection -->
+        <param name="axis_x" type="text" value="Axis1" label="X-axis column" 
+               help="Column name for X-axis (e.g., PC1, Axis1, NMDS1)"/>
+        
+        <param name="axis_y" type="text" value="Axis2" label="Y-axis column" 
+               help="Column name for Y-axis (e.g., PC2, Axis2, NMDS2)"/>
+        
+        <!-- Aesthetics -->
+        <param name="color_by" type="text" optional="true" label="Color by column" 
+               help="Column name in metadata to use for coloring points"/>
+        
+        <param name="shape_by" type="text" optional="true" label="Shape by column" 
+               help="Column name in metadata to use for point shapes"/>
+        
+        <!-- Visual options -->
+        <param name="ellipse" type="boolean" checked="true" label="Draw confidence ellipses" 
+               help="Add 95% confidence ellipses around groups (requires color_by)"/>
+        
+        <param name="point_size" type="integer" value="4" min="1" max="10" 
+               label="Point size"/>
+        
+        <param name="point_alpha" type="float" value="0.7" min="0.1" max="1.0" 
+               label="Point transparency" help="0=transparent, 1=opaque"/>
+        
+        <!-- Theme -->
+        <param name="theme" type="select" label="Plot theme">
+            <option value="bw" selected="true">Black and White (bw)</option>
+            <option value="classic">Classic</option>
+            <option value="minimal">Minimal</option>
+            <option value="gray">Gray</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+        </param>
+        
+        <!-- Plot dimensions -->
+        <param name="width" type="integer" value="10" min="5" max="20" 
+               label="Plot width (inches)"/>
+        
+        <param name="height" type="integer" value="7" min="5" max="20" 
+               label="Plot height (inches)"/>
+        
+        <!-- Labels -->
+        <param name="title" type="text" optional="true" label="Plot title" 
+               help="Custom title for the plot (optional)"/>
+        
+        <param name="xlabel" type="text" optional="true" label="X-axis label" 
+               help="Custom X-axis label (optional)"/>
+        
+        <param name="ylabel" type="text" optional="true" label="Y-axis label" 
+               help="Custom Y-axis label (optional)"/>
+    </inputs>
+    
+    <outputs>
+        <data name="output_plot" format="pdf" label="${tool.name} on ${on_string}: Plot"/>
+    </outputs>
+    
+    <tests>
+        <test>
+            <param name="coords" value="test_coords.tsv"/>
+            <param name="metadata" value="test_metadata.tsv"/>
+            <param name="axis_x" value="Axis1"/>
+            <param name="axis_y" value="Axis2"/>
+            <param name="color_by" value="Group"/>
+            <output name="output_plot" file="test_plot.pdf" compare="sim_size" delta="5000"/>
+        </test>
+    </tests>
+    
+    <help><![CDATA[
+**What it does**
+
+This tool creates customizable ordination plots from coordinate data. It is designed to work with output from ordination analysis tools, allowing you to:
+
+- Try different visualization options without re-running analysis
+- Create multiple plots with different aesthetics
+- Customize colors, shapes, themes, and sizes
+- Add confidence ellipses
+- Adjust plot dimensions for publication
+
+**Input**
+
+1. **Coordinates File**: Tab-delimited file with sample coordinates from ordination analysis
+   - First column: Sample IDs
+   - Other columns: Coordinate axes (PC1, PC2, Axis1, NMDS1, etc.)
+
+2. **Metadata File**: Tab-delimited file with sample information
+   - First column: Sample IDs (must match coordinates file)
+   - Other columns: Sample attributes (Group, Treatment, Time, etc.)
+
+**Parameters**
+
+**Axes**:
+- Specify which coordinate columns to use for X and Y axes
+- Common names: PC1/PC2 (PCA), Axis1/Axis2 (PCoA), NMDS1/NMDS2 (NMDS)
+
+**Aesthetics**:
+- **Color by**: Assign colors based on a metadata column
+- **Shape by**: Assign shapes based on a metadata column
+- **Ellipses**: Draw 95% confidence ellipses (requires Color by)
+
+**Visual Options**:
+- **Point size**: 1-10 (default: 4)
+- **Point transparency**: 0.1-1.0 (default: 0.7)
+- **Theme**: Choose from 6 ggplot2 themes
+
+**Dimensions**:
+- Width and height in inches
+- Default: 10 x 7 inches
+
+**Labels**:
+- Custom title, X-axis, and Y-axis labels
+- Leave empty to use default labels
+
+**Example Usage**
+
+**Basic plot**:
+- X-axis: PC1
+- Y-axis: PC2
+- Color by: Treatment
+- Ellipse: Yes
+
+**Customized plot**:
+- X-axis: NMDS1
+- Y-axis: NMDS2
+- Color by: Group
+- Shape by: Time
+- Point size: 5
+- Theme: minimal
+- Width: 12
+- Height: 8
+
+**Output**
+
+A high-quality PDF plot suitable for publication.
+
+**Typical Workflow**
+
+1. Run ordination analysis tool → get coordinates file
+2. Use this tool to create different visualizations:
+   - Try different color schemes
+   - Adjust point sizes
+   - Change themes
+   - Add/remove ellipses
+   - Create plots for different axes
+
+    ]]></help>
+    
+    <citations>
+        <citation type="bibtex">
+@software{microOrdination,
+  author = {microOrdination Development Team},
+  title = {microOrdination: Visualization Tools for Microbiome Data},
+  year = {2026},
+  version = {1.0.0}
+}
+        </citation>
+    </citations>
+</tool>

@@ -1,0 +1,14 @@
+categories:
+  - Metagenomics
+  - Visualization
+description: Create customizable ordination plots from coordinates with confidence ellipses, multiple themes, and flexible aesthetics
+homepage_url: https://github.com/weiwei12456
+long_description: |
+  Microbiome Ordination Visualization creates publication-quality ordination plots
+  from coordinate data. Supports coloring/shaping by metadata variables, confidence
+  ellipses, 6 ggplot2 themes, and customizable dimensions. Designed to pair with
+  microOrdination analysis tool.
+name: microord_plot
+owner: weiwei12456
+remote_repository_url: https://github.com/weiwei12456/microOrdination_visualization_tool
+type: unrestricted
